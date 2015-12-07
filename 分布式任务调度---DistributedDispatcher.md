@@ -12,7 +12,7 @@ DistributedDispatcher是基于Zookeeper开发的分布式任务调度工具，�
 # 示例代码
 竞争性任务示例
 
-`//不同实例只要作用于同类topic
+`
 DistributedDispatcher dispatcher = new DistributedDispatcher("myTopic","10.218.145.189:2181,10.218.145.190:2181");
 public void test() throws Exception{
   dispatcher.waitMasterPerm();
