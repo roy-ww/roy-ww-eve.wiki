@@ -13,14 +13,19 @@ DistributedDispatcher是基于Zookeeper开发的分布式任务调度工具，�
 竞争性任务示例
 
 `
+
 DistributedDispatcher dispatcher = new DistributedDispatcher("myTopic","10.218.145.189:2181,10.218.145.190:2181");
 public void test() throws Exception{
   dispatcher.waitMasterPerm();
   doSomeThing();
-}`
+}
+
+`
+
 采用上述代码，被指定为MASTER的实例会一直拥有权限执行业务代码，其他实例会在调用waitMasterPerm()方法被堵塞。造成的结果是一个机器一直在执行某一竞争性任务，其他机器都被堵塞等待权限，除非MASTER下线(服务重启或其他原因)，其他机器才有可能获取到执行权限，接管任务。
 如果竞争性任务想在多台机器被轮流的执行，只要在执行完任务后，释放MASTER权限便可以达到此类效率
 `
+
 DistributedDispatcher dispatcher = new DistributedDispatcher("myTopic","10.218.145.189:2181,10.218.145.190:2181");
 public void test() throws Exception{
   dispatcher.waitMasterPerm();
@@ -34,5 +39,6 @@ public void test() throws Exception{
   System.out.println(state.getIndex() + " " + state.getTotal());
   doSomeThing();
 }
+
 `
 需要注意的是，因为某一台服务断开ZK的连接，ZK发现需要一个很短的时间，所以存在当前的状态返回实例数与实际不符（比如某一台机器断开链接的同时，去调用getState方法）。所以用DistributedDispatcher进行任务协调与分配的业务，需要考虑这种极端场景，确保这种状况的出现不会导致业务问题
