@@ -11,14 +11,13 @@ DistributedDispatcher是基于Zookeeper开发的分布式任务调度工具，�
 在某一时间点，服务需要查询所有未成交状态的订单，将这些订单与外部CP进行状态同步。假如有8万数量的这样订单，可通过DistributedDispatcher来了解当前运行的实例数量有多少及当前的实例所处的排序位置。假如有2实例，当前实例index值为1（0为起始值，1代表顺序为第二），这时候业务就可以考虑让第一个实例执行前5万的订单，第二个实例执行剩余的订单
 # 示例代码
 竞争性任务示例
-``
-//不同实例只要作用于同类topic
+
+`//不同实例只要作用于同类topic
 DistributedDispatcher dispatcher = new DistributedDispatcher("myTopic","10.218.145.189:2181,10.218.145.190:2181");
 public void test() throws Exception{
   dispatcher.waitMasterPerm();
   doSomeThing();
-}
-``
+}`
 采用上述代码，被指定为MASTER的实例会一直拥有权限执行业务代码，其他实例会在调用waitMasterPerm()方法被堵塞。造成的结果是一个机器一直在执行某一竞争性任务，其他机器都被堵塞等待权限，除非MASTER下线(服务重启或其他原因)，其他机器才有可能获取到执行权限，接管任务。
 如果竞争性任务想在多台机器被轮流的执行，只要在执行完任务后，释放MASTER权限便可以达到此类效率
 `
